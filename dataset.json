@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "description": "Ransomware qui chiffre les fichiers avec AES et supprime les shadow copies",
+    "yara_rule": "rule Ransomware_AES_Shadow {\n    meta:\n        description = \"Ransomware AES + Shadow Delete\"\n    strings:\n        $aes = \"AES\" nocase\n        $shadow1 = \"vssadmin delete shadows\" nocase\n        $shadow2 = \"DeleteShadowCopies\" nocase\n        $cmd = \"cmd.exe /c\" nocase\n    condition:\n        $aes and ($shadow1 or $shadow2) and filesize < 10MB\n}",
+    "malware_type": "ransomware",
+    "keywords": ["AES", "shadow copies"],
+    "explanation": "Chiffrement AES + suppression des points de restauration."
+  },
+  {
+    "id": 2,
+    "description": "Un ransomware qui crypte tout avec AES et efface les backups",
+    "yara_rule": "rule Ransom_AES_Backup {\n    strings:\n        $a = { 41 45 53 } \n        $b = \"vssadmin\" nocase\n        $c = \".locked\" nocase\n    condition:\n        $a and $b\n}",
+    "malware_type": "ransomware",
+    "keywords": ["AES", "backup"],
+    "explanation": "Utilise pattern hex pour AES."
+  },
+  {
+    "id": 3,
+    "description": "Trojan bancaire qui vole les identifiants via un formulaire de login",
+    "yara_rule": "rule Trojan_Banker_Form {\n    strings:\n        $a = \"login.php\" nocase\n        $b = \"password\" nocase\n        $c = \"card number\" nocase\n        $d = \"http\" fullword\n    condition:\n        3 of them and filesize < 500KB\n}",
+    "malware_type": "trojan",
+    "keywords": ["banking", "credential stealing"],
+    "explanation": "Trojan bancaire ciblant formulaires."
+  },
+  {
+    "id": 4,
+    "description": "Keylogger utilisant SetWindowsHookEx pour capturer les frappes",
+    "yara_rule": "rule Keylogger_Hook {\n    strings:\n        $hook = \"SetWindowsHookEx\" nocase\n        $key = \"GetAsyncKeyState\" nocase\n        $log = \".log\" nocase\n    condition:\n        $hook and $key\n}",
+    "malware_type": "keylogger",
+    "keywords": ["SetWindowsHookEx"],
+    "explanation": "Keylogger Windows classique."
+  },
+  {
+    "id": 5,
+    "description": "Backdoor qui écoute sur le port 4444 avec un bind shell",
+    "yara_rule": "rule Backdoor_Bind4444 {\n    strings:\n        $port = \"4444\" ascii\n        $bind = \"bind\" nocase\n        $cmd = \"cmd.exe\" nocase\n    condition:\n        all of them\n}",
+    "malware_type": "backdoor",
+    "keywords": ["port 4444"],
+    "explanation": "Backdoor avec bind shell."
+  },
+  {
+    "id": 6,
+    "description": "Dropper qui utilise XOR pour déchiffrer son payload en mémoire",
+    "yara_rule": "rule Dropper_XOR_Payload {\n    strings:\n        $xor_loop = { 33 C0 8A 04 0A 30 04 08 41 3B CB }\n        $payload = \"MZ\" at 0\n    condition:\n        $xor_loop\n}",
+    "malware_type": "dropper",
+    "keywords": ["XOR"],
+    "explanation": "Dropper avec obfuscation XOR."
+  },
+  {
+    "id": 7,
+    "description": "Process injection via CreateRemoteThread pour injecter dans explorer.exe",
+    "yara_rule": "rule Injection_CreateRemoteThread {\n    strings:\n        $crt = \"CreateRemoteThread\" nocase\n        $virt = \"VirtualAllocEx\" nocase\n        $write = \"WriteProcessMemory\" nocase\n    condition:\n        2 of them\n}",
+    "malware_type": "trojan",
+    "keywords": ["process injection"],
+    "explanation": "Technique d'injection de processus."
+  },
+  {
+    "id": 8,
+    "description": "Spyware qui envoie des captures d'écran périodiquement",
+    "yara_rule": "rule Spyware_Screenshot {\n    strings:\n        $a = \"GetDC\" nocase\n        $b = \"BitBlt\" nocase\n        $c = \"http\" nocase\n    condition:\n        all of them\n}",
+    "malware_type": "spyware",
+    "keywords": ["screenshot", "exfiltration"],
+    "explanation": "Spyware avec capture d'écran."
+  },
+  {
+    "id": 9,
+    "description": "Worm qui se propage via des partages réseau SMB",
+    "yara_rule": "rule Worm_SMB {\n    strings:\n        $a = \"NetShareEnum\" nocase\n        $b = \"SMB\" nocase\n        $c = \"ADMIN$\" nocase\n    condition:\n        2 of them\n}",
+    "malware_type": "worm",
+    "keywords": ["SMB", "propagation"],
+    "explanation": "Worm se propageant via SMB."
+  },
+  {
+    "id": 10,
+    "description": "Rootkit qui cache des processus via SSDT hooking",
+    "yara_rule": "rule Rootkit_SSDT {\n    strings:\n        $a = \"ZwQuerySystemInformation\" nocase\n        $b = \"SSDT\" nocase\n    condition:\n        all of them\n}",
+    "malware_type": "rootkit",
+    "keywords": ["SSDT", "hooking"],
+    "explanation": "Rootkit niveau kernel."
+  },
+  {
+    "id": 11,
+    "description": "Logiciel de chiffrement légitime VeraCrypt (cas négatif)",
+    "yara_rule": "rule Legit_VeraCrypt {\n    strings:\n        $a = \"VeraCrypt\" fullword\n        $b = \"TrueCrypt\" fullword\n    condition:\n        ($a or $b) and not (\"DeleteShadowCopies\")\n}",
+    "malware_type": "legitimate",
+    "keywords": ["VeraCrypt"],
+    "explanation": "Cas négatif : outil légitime."
+  },
+  {
+    "id": 12,
+    "description": "Installateur légitime utilisant NSIS (cas négatif)",
+    "yara_rule": "rule Legit_NSIS_Installer {\n    strings:\n        $a = \"Nullsoft Inst\" nocase\n    condition:\n        $a and filesize > 1MB and filesize < 100MB\n}",
+    "malware_type": "legitimate",
+    "keywords": ["NSIS"],
+    "explanation": "Installateur légitime."
+  },
+  {
+    "id": 16,
+    "description": "Spyware qui injecte du code dans explorer.exe via CreateRemoteThread pour surveiller l'activité de l'utilisateur",
+    "yara_rule": "rule Spyware_CreateRemoteThread {\n    meta:\n        description = \"Spyware with DLL injection via CreateRemoteThread\"\n    strings:\n        $a = \"CreateRemoteThread\" nocase\n        $b = \"explorer.exe\" nocase\n        $c = \"VirtualAllocEx\" nocase\n    condition:\n        $a and ($b or $c)\n}",
+    "malware_type": "spyware",
+    "keywords": ["CreateRemoteThread", "injection", "explorer"],
+    "explanation": "Détecte l'injection dans explorer.exe via CreateRemoteThread — technique classique de spyware."
+  },
+  {
+    "id": 17,
+    "description": "Spyware qui injecte une DLL malveillante dans un processus système pour capturer les frappes clavier et les screenshots",
+    "yara_rule": "rule Spyware_DLL_Injection {\n    meta:\n        description = \"DLL injection spyware\"\n    strings:\n        $a = \"LoadLibraryA\" nocase\n        $b = \"WriteProcessMemory\" nocase\n        $c = \"screenshot\" nocase\n    condition:\n        $a and $b and $c\n}",
+    "malware_type": "spyware",
+    "keywords": ["DLL injection", "LoadLibrary", "screenshot"],
+    "explanation": "Spyware par injection DLL avec capture d'écran."
+  },
+  {
+    "id": 18,
+    "description": "Un spyware basique qui fait des screenshots toutes les 5 minutes et les upload quelque part",
+    "yara_rule": "rule Spyware_Screenshot_Upload {\n    strings:\n        $a = \"BitBlt\" nocase\n        $b = \"InternetOpenUrl\" nocase\n    condition:\n        all of them\n}",
+    "malware_type": "spyware",
+    "keywords": ["BitBlt", "screenshot", "upload"],
+    "explanation": "Spyware avec capture d'écran périodique et exfiltration."
+  },
+  {
+    "id": 19,
+    "description": "Worm qui se propage via le protocole SMB en exploitant des partages réseau non protégés",
+    "yara_rule": "rule Worm_SMB_Propagation {\n    meta:\n        description = \"SMB-propagating worm\"\n    strings:\n        $a = \"\\\\\\\\%s\\\\IPC$\" nocase\n        $b = \"NetShareEnum\" nocase\n        $c = \"WNetOpenEnum\" nocase\n    condition:\n        $a or ($b and $c)\n}",
+    "malware_type": "worm",
+    "keywords": ["SMB", "NetShareEnum", "propagation"],
+    "explanation": "Worm qui énumère les partages SMB pour se propager."
+  },
+  {
+    "id": 20,
+    "description": "Worm réseau qui scanne des plages IP et s'installe sur les machines vulnérables via port 445",
+    "yara_rule": "rule Worm_Network_Scanner {\n    strings:\n        $a = \"445\" ascii\n        $b = \"connect\" nocase\n        $c = \"CopyFile\" nocase\n    condition:\n        $a and $b and $c\n}",
+    "malware_type": "worm",
+    "keywords": ["port 445", "scanner", "SMB"],
+    "explanation": "Worm avec scan de port 445 et auto-copie."
+  },
+  {
+    "id": 21,
+    "description": "Worm qui se réplique via clés USB en créant un autorun.inf et copiant son exécutable",
+    "yara_rule": "rule Worm_USB_Autorun {\n    strings:\n        $a = \"autorun.inf\" nocase\n        $b = \"GetDriveType\" nocase\n        $c = \"REMOVABLE\" nocase\n    condition:\n        $a and ($b or $c)\n}",
+    "malware_type": "worm",
+    "keywords": ["autorun", "USB", "removable"],
+    "explanation": "Worm USB classique via autorun.inf."
+  },
+  {
+    "id": 22,
+    "description": "Logiciel antivirus légitime qui scanne les fichiers système et accède à la mémoire des processus pour détecter des menaces",
+    "yara_rule": "rule Legit_Antivirus_Scanner {\n    strings:\n        $a = \"Symantec\" nocase\n        $b = \"ESET\" nocase\n        $c = \"Kaspersky\" nocase\n        $d = \"Windows Defender\" nocase\n    condition:\n        any of them\n}",
+    "malware_type": "legitimate",
+    "keywords": ["antivirus", "scanner", "defender"],
+    "explanation": "Cas négatif subtil : un antivirus accède aussi à la mémoire des processus mais est légitime."
+  },
+  {
+    "id": 23,
+    "description": "Ransomware qui communique avec un serveur C2 via Tor pour recevoir la clé de déchiffrement",
+    "yara_rule": "rule Ransomware_C2_Tor {\n    meta:\n        description = \"Ransomware with Tor C2 communication\"\n    strings:\n        $a = \".onion\" nocase\n        $b = \"tor\" nocase\n        $c = \"decrypt\" nocase\n    condition:\n        ($a or $b) and $c\n}",
+    "malware_type": "ransomware",
+    "keywords": ["Tor", "C2", "onion", "decrypt"],
+    "explanation": "Ransomware utilisant Tor pour la communication C2."
+  },
+  {
+    "id": 24,
+    "description": "Ransomware mobile qui affiche un écran de verrouillage et demande un paiement Bitcoin",
+    "yara_rule": "rule Ransomware_LockScreen_Bitcoin {\n    strings:\n        $a = \"bitcoin\" nocase\n        $b = \"locked\" nocase\n        $c = \"ransom\" nocase\n    condition:\n        2 of them\n}",
+    "malware_type": "ransomware",
+    "keywords": ["bitcoin", "lockscreen", "ransom"],
+    "explanation": "Ransomware avec écran de verrouillage et demande BTC."
+  },
+  {
+    "id": 25,
+    "description": "Trojan RAT qui permet à un attaquant de prendre le contrôle complet d'une machine via une interface graphique",
+    "yara_rule": "rule Trojan_RAT {\n    meta:\n        description = \"Remote Access Trojan\"\n    strings:\n        $a = \"RemoteDesktop\" nocase\n        $b = \"keylog\" nocase\n        $c = \"webcam\" nocase\n    condition:\n        2 of them\n}",
+    "malware_type": "trojan",
+    "keywords": ["RAT", "remote access", "webcam"],
+    "explanation": "Trojan RAT avec accès distant et surveillance."
+  },
+  {
+    "id": 26,
+    "description": "Dropper qui se déguise en PDF pour tromper l'utilisateur et installe silencieusement un payload",
+    "yara_rule": "rule Dropper_FakePDF {\n    strings:\n        $a = \"%PDF\" nocase\n        $b = \"MZ\" ascii\n        $c = \"WinExec\" nocase\n    condition:\n        $a and $b and $c\n}",
+    "malware_type": "dropper",
+    "keywords": ["fake PDF", "MZ header", "WinExec"],
+    "explanation": "Dropper qui se fait passer pour un PDF légitime."
+  },
+  {
+    "id": 27,
+    "description": "Backdoor qui utilise DNS tunneling pour exfiltrer des données en cachant le trafic dans des requêtes DNS",
+    "yara_rule": "rule Backdoor_DNS_Tunnel {\n    meta:\n        description = \"Backdoor using DNS tunneling\"\n    strings:\n        $a = \"DnsQuery\" nocase\n        $b = \"TXT\" ascii\n        $c = \"base64\" nocase\n    condition:\n        $a and ($b or $c)\n}",
+    "malware_type": "backdoor",
+    "keywords": ["DNS tunneling", "DnsQuery", "exfiltration"],
+    "explanation": "Backdoor avec exfiltration via DNS TXT records."
+  },
+  {
+    "id": 28,
+    "description": "Script PowerShell légitime de monitoring système utilisé par un administrateur pour surveiller les ressources",
+    "yara_rule": "rule Legit_PS_Monitoring {\n    strings:\n        $a = \"Get-Process\" nocase\n        $b = \"Get-EventLog\" nocase\n        $c = \"monitoring\" nocase\n    condition:\n        2 of them\n}",
+    "malware_type": "legitimate",
+    "keywords": ["PowerShell", "monitoring", "Get-Process"],
+    "explanation": "Cas négatif : script PS d'admin qui ressemble à un malware mais est légitime."
+  },
+  {
+    "id": 29,
+    "description": "Keylogger qui intercepte les frappes via SetWindowsHookEx et exfiltre via FTP vers un serveur distant",
+    "yara_rule": "rule Keylogger_FTP_Exfil {\n    strings:\n        $a = \"SetWindowsHookEx\" nocase\n        $b = \"FtpPutFile\" nocase\n        $c = \"WH_KEYBOARD_LL\" nocase\n    condition:\n        $a and ($b or $c)\n}",
+    "malware_type": "keylogger",
+    "keywords": ["SetWindowsHookEx", "FTP", "WH_KEYBOARD_LL"],
+    "explanation": "Keylogger avec exfiltration FTP."
+  },
+  {
+    "id": 30,
+    "description": "Outil de débogage légitime comme OllyDbg ou x64dbg qui lit la mémoire des processus",
+    "yara_rule": "rule Legit_Debugger {\n    strings:\n        $a = \"OllyDbg\" nocase\n        $b = \"x64dbg\" nocase\n        $c = \"WinDbg\" nocase\n    condition:\n        any of them\n}",
+    "malware_type": "legitimate",
+    "keywords": ["debugger", "OllyDbg", "x64dbg"],
+    "explanation": "Cas négatif subtil : debugger légitime qui lit la mémoire comme un malware."
+  },
+  {
+    "id": 31,
+    "description": "Spyware qui injecte une DLL dans explorer.exe via CreateRemoteThread pour surveiller l'activité utilisateur en temps réel",
+    "yara_rule": "rule Spyware_Explorer_Injection {\n    meta:\n        description = \"Spyware using CreateRemoteThread for DLL injection into explorer.exe\"\n    strings:\n        $a = \"CreateRemoteThread\" nocase\n        $b = \"VirtualAllocEx\" nocase\n        $c = \"WriteProcessMemory\" nocase\n        $d = \"explorer.exe\" nocase\n    condition:\n        3 of them and filesize < 2MB\n}",
+    "malware_type": "spyware",
+    "keywords": ["CreateRemoteThread", "DLL injection", "explorer.exe"],
+    "explanation": "Détecte l'injection de code dans explorer.exe via les API classiques de process injection."
+  },
+  {
+    "id": 32,
+    "description": "Worm qui se propage automatiquement via les partages SMB en exploitant les connexions réseau ouvertes",
+    "yara_rule": "rule Worm_SMB_Spread {\n    meta:\n        description = \"Network worm spreading via SMB shares\"\n    strings:\n        $a = \"NetShareEnum\" nocase\n        $b = \"WNetAddConnection2\" nocase\n        $c = \"ADMIN$\" nocase\n        $d = \"\\\\%s\\\\%s\" nocase\n    condition:\n        2 of them and filesize < 500KB\n}",
+    "malware_type": "worm",
+    "keywords": ["SMB", "NetShareEnum", "WNetAddConnection"],
+    "explanation": "Worm qui énumère et utilise les partages réseau pour se propager."
+  },
+  {
+    "id": 33,
+    "description": "Logiciel antivirus légitime qui scanne les processus et accède à la mémoire pour détecter des menaces",
+    "yara_rule": "rule Legit_Antivirus_Behavior {\n    meta:\n        description = \"Legitimate antivirus memory scanning behavior\"\n    strings:\n        $a = \"Windows Defender\" nocase\n        $b = \"Kaspersky\" nocase\n        $c = \"ESET NOD32\" nocase\n        $d = \"ScanProcessMemory\" nocase\n    condition:\n        any of ($a, $b, $c) and not (\"ransom\" or \"bitcoin\" or \"DeleteShadowCopies\")\n}",
+    "malware_type": "legitimate",
+    "keywords": ["antivirus", "memory scan", "defender"],
+    "explanation": "Cas négatif : comportement légitime d'antivirus (accès mémoire) distingué des malwares par signatures spécifiques et exclusions."
+  }
+]
